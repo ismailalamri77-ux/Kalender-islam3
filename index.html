@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Mini Bot Telegram Kalender Islam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Amiri:wght@700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#e3eee6; --card:#ffffff; --card2:#f2f7f3; --ink:#17212b; --muted:#66788a;
+    --line:#dce6de; --blue:#229ed9; --blue-ink:#0b7bb5; --teal:#0e7c66; --teal-soft:#e2f2ec;
+    --gold:#b8860b; --gold-soft:#faf0d7; --bubble-me:#e3f3d8; --bubble-bot:#ffffff;
+    --shadow:0 2px 10px rgba(23,50,40,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1621; --card:#17212b; --card2:#1c2937; --ink:#f2f5f7; --muted:#8fa3b5;
+      --line:#243447; --blue:#2aabee; --blue-ink:#5cc2f5; --teal:#35c39e; --teal-soft:#14332c;
+      --gold:#e3b94e; --gold-soft:#38300f; --bubble-me:#2b5278; --bubble-bot:#182533;
+      --shadow:0 2px 10px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation:none!important;transition:none!important} }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  main{max-width:640px;margin:0 auto;padding:14px 14px 34px;display:flex;flex-direction:column;gap:16px}
+  button{font:inherit;cursor:pointer;color:inherit}
+  button,input,select{min-height:40px}
+  :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+  /* ---------- Hero hari ini ---------- */
+  .hero{
+    position:relative;overflow:hidden;border-radius:22px;color:#fff;padding:22px 20px 20px;
+    background:linear-gradient(135deg,#0a5c4a 0%,#0e7c66 45%,#14719e 100%);
+    box-shadow:var(--shadow);
+  }
+  .hero .pattern{position:absolute;inset:0;opacity:.16;pointer-events:none}
+  .hero .moon{position:absolute;top:14px;right:16px;width:58px;height:58px;opacity:.95}
+  .hero .kicker{font-size:.78rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#bfe9db;margin:0}
+  .hero h1{font-size:2.15rem;line-height:1.12;margin:8px 0 2px;font-weight:800;max-width:85%}
+  .hero .arabic{font-family:"Amiri",serif;font-size:1.5rem;color:#ffe9a8;margin:2px 0 0}
+  .hero .greg{margin:10px 0 0;font-size:1rem;font-weight:600;color:#e6f5ef}
+  .hero .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.28);margin:16px 0 8px;overflow:hidden}
+  .hero .bar i{display:block;height:100%;border-radius:99px;background:#ffd968}
+  .hero .bar-label{display:flex;justify-content:space-between;gap:10px;font-size:.82rem;color:#d9f0e6;font-weight:600}
+  .hero .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .hero .chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:7px 12px;font-size:.85rem;font-weight:700}
+
+  /* ---------- Kartu umum ---------- */
+  .card{background:var(--card);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+  .card h2{margin:0 0 4px;font-size:1.15rem;font-weight:800;display:flex;align-items:center;gap:9px}
+  .card h2 svg{width:22px;height:22px;color:var(--teal);flex:none}
+  .card .sub{margin:0 0 14px;color:var(--muted);font-size:.9rem;line-height:1.5}
+
+  /* ---------- Bot chat ---------- */
+  .chat{display:flex;flex-direction:column;gap:8px}
+  .msg{max-width:88%;padding:10px 13px;border-radius:16px;font-size:.95rem;line-height:1.55;box-shadow:0 1px 2px rgba(0,0,0,.08);animation:pop .25s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .msg.bot{align-self:flex-start;background:var(--bubble-bot);border:1px solid var(--line);border-bottom-left-radius:5px}
+  .msg.me{align-self:flex-end;background:var(--bubble-me);border-bottom-right-radius:5px;font-weight:600}
+  .msg b{font-weight:800}
+  .msg .time{display:block;text-align:right;font-size:.7rem;color:var(--muted);margin-top:4px}
+  .keyboard{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .keyboard button{
+    border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:11px 8px;
+    font-weight:700;font-size:.92rem;color:var(--blue-ink);min-height:46px;
+  }
+  .keyboard button:active{transform:scale(.98)}
+  .composer{display:flex;gap:8px;margin-top:12px}
+  .composer input{
+    flex:1;min-width:0;border:1px solid var(--line);background:var(--card2);color:var(--ink);
+    border-radius:99px;padding:11px 16px;font:inherit;font-size:.95rem;min-height:46px;
+  }
+  .composer button{
+    flex:none;width:46px;height:46px;border:none;border-radius:50%;background:var(--blue);color:#fff;
+    display:grid;place-items:center;
+  }
+  .composer button svg{width:20px;height:20px}
+
+  /* ---------- Kalender ---------- */
+  .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .cal-head .title{text-align:center;flex:1;min-width:0}
+  .cal-head .title strong{font-size:1.2rem;font-weight:800;display:block}
+  .cal-head .title span{color:var(--muted);font-size:.85rem}
+  .navbtn{
+    flex:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);
+    background:var(--card2);font-size:1.25rem;line-height:1;display:grid;place-items:center;
+  }
+  .todaybtn{
+    display:block;margin:12px auto 0;border:none;background:var(--teal-soft);color:var(--teal);
+    font-weight:800;border-radius:99px;padding:9px 18px;min-height:40px;font-size:.9rem;
+  }
+  .weekdays,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .weekdays{margin-top:14px}
+  .weekdays span{text-align:center;font-size:.75rem;font-weight:800;color:var(--muted);padding:4px 0;text-transform:uppercase;letter-spacing:.05em}
+  .weekdays span:first-child{color:#d9534f}
+  .grid{margin-top:2px}
+  .cell{
+    border:1px solid transparent;background:transparent;border-radius:13px;min-height:54px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 0;position:relative;
+  }
+  .cell .hd{font-size:1.05rem;font-weight:800;line-height:1.1}
+  .cell .gd{font-size:.66rem;color:var(--muted);font-weight:600}
+  .cell.friday{background:var(--teal-soft)}
+  .cell.sunday .hd{color:#d9534f}
+  .cell .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);position:absolute;bottom:5px}
+  .cell.today{background:var(--teal);color:#fff}
+  .cell.today .gd{color:#cdeee2}
+  .cell.today .dot{background:#ffd968}
+  .cell.selected{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+  .blank{min-height:54px}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:.8rem;color:var(--muted);font-weight:600}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+  .detail{
+    margin-top:14px;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px 16px;
+  }
+  .detail .big{font-size:1.2rem;font-weight:800;margin:0}
+  .detail .small{color:var(--muted);margin:4px 0 0;font-size:.92rem;line-height:1.55}
+  .detail .holiday{margin:10px 0 0;background:var(--gold-soft);color:var(--gold);font-weight:800;border-radius:10px;padding:9px 12px;font-size:.92rem}
+  .copybtn{
+    margin-top:12px;border:1px solid var(--line);background:var(--card);border-radius:99px;
+    padding:9px 16px;font-weight:800;font-size:.88rem;color:var(--blue-ink);min-height:40px;
+  }
+
+  /* ---------- Daftar hari besar / puasa ---------- */
+  .rows{display:flex;flex-direction:column}
+  .row{display:flex;align-items:center;gap:13px;padding:13px 2px;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:none;padding-bottom:2px}
+  .row .badge{
+    flex:none;width:56px;text-align:center;background:var(--teal-soft);color:var(--teal);
+    border-radius:14px;padding:8px 2px;
+  }
+  .row .badge b{display:block;font-size:1.25rem;line-height:1.05}
+  .row .badge span{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+  .row .info{flex:1;min-width:0}
+  .row .info strong{display:block;font-size:1rem}
+  .row .info span{color:var(--muted);font-size:.87rem;line-height:1.45;display:block;margin-top:2px}
+  .row .count{flex:none;text-align:right}
+  .row .count b{display:block;font-size:1.15rem;color:var(--blue-ink)}
+  .row .count span{font-size:.75rem;color:var(--muted);font-weight:700}
+  .row.first .badge{background:var(--gold-soft);color:var(--gold)}
+
+  /* ---------- Konverter ---------- */
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:16px}
+  .tabs button{border:none;background:transparent;border-radius:11px;padding:11px 6px;font-weight:800;font-size:.9rem;color:var(--muted);min-height:44px}
+  .tabs button[aria-selected="true"]{background:var(--teal);color:#fff}
+  label.flabel{display:block;font-size:.85rem;font-weight:800;margin:0 0 7px}
+  input[type="date"],input[type="number"],select{
+    width:100%;border:1px solid var(--line);background:var(--card2);color:var(--ink);
+    border-radius:12px;padding:11px 13px;font:inherit;font-size:1rem;min-height:48px;
+  }
+  .hinputs{display:grid;grid-template-columns:1fr 1.6fr 1.2fr;gap:8px}
+  .convertbtn{
+    width:100%;margin-top:14px;border:none;border-radius:14px;background:var(--blue);color:#fff;
+    font-weight:800;font-size:1rem;padding:14px;min-height:50px;
+  }
+  .result{margin-top:14px;background:var(--teal-soft);border-radius:16px;padding:16px;text-align:center}
+  .result .big{font-size:1.35rem;font-weight:800;margin:0;color:var(--teal)}
+  .result .small{margin:5px 0 0;color:var(--muted);font-size:.92rem}
+  .result .copybtn{margin-top:12px}
+  .err{margin-top:14px;background:#fdecec;color:#b3261e;border-radius:14px;padding:13px 16px;font-weight:700;font-size:.92rem;line-height:1.5}
+  @media (prefers-color-scheme: dark){ .err{background:#3d1714;color:#f2b8b5} }
+  [hidden]{display:none!important}
+
+  details.card summary{cursor:pointer;font-weight:800;font-size:1.05rem;min-height:40px;display:flex;align-items:center}
+  details.card ol{margin:10px 0 0;padding-left:22px;line-height:1.75;font-size:.94rem}
+  details.card p{font-size:.9rem;color:var(--muted);line-height:1.6}
+  code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.88em}
+  .note{font-size:.85rem;color:var(--muted);line-height:1.65;text-align:center;margin:0;padding:0 8px}
+  .toast{
+    position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,80px);background:#17212b;color:#fff;font-weight:700;font-size:.9rem;
+    padding:11px 20px;border-radius:99px;box-shadow:0 6px 20px rgba(0,0,0,.3);transition:transform .3s ease;z-index:9;
+  }
+  .toast.show{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<main>
+
+  <!-- Hari ini -->
+  <section class="hero" aria-label="Tanggal Hijriah hari ini">
+    <svg class="pattern" aria-hidden="true" width="100%" height="100%">
+      <defs>
+        <pattern id="stars" width="72" height="72" patternUnits="userSpaceOnUse">
+          <g fill="none" stroke="#ffffff" stroke-width="1.4">
+            <rect x="22" y="22" width="28" height="28"/>
+            <rect x="22" y="22" width="28" height="28" transform="rotate(45 36 36)"/>
+            <circle cx="36" cy="36" r="5"/>
+            <circle cx="0" cy="0" r="4"/><circle cx="72" cy="0" r="4"/>
+            <circle cx="0" cy="72" r="4"/><circle cx="72" cy="72" r="4"/>
+          </g>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#stars)"/>
+    </svg>
+    <svg class="moon" viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M42 6a26 26 0 1 0 16 34A30 30 0 0 1 42 6z" fill="#ffd968"/>
+      <path d="M50 10l1.8 4.6L56.5 16l-4.7 1.5L50 22l-1.8-4.5L43.5 16l4.7-1.4z" fill="#fff3c4"/>
+    </svg>
+    <p class="kicker">Kalender Islam · Hari Ini</p>
+    <h1 id="heroHijri">Memuat…</h1>
+    <p class="arabic" id="heroArabic" dir="rtl" lang="ar"></p>
+    <p class="greg" id="heroGreg"></p>
+    <div class="bar" role="img" id="heroBarWrap" aria-label="Kemajuan bulan Hijriah"><i id="heroBar" style="width:0%"></i></div>
+    <div class="bar-label"><span id="heroDayOf"></span><span id="heroLeft"></span></div>
+    <div class="chips" id="heroChips"></div>
+  </section>
+
+  <!-- Mini bot -->
+  <section class="card" aria-label="Mini bot Telegram">
+    <h2>
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.4 18.8 19c-.23 1.03-.85 1.28-1.72.8l-4.76-3.51-2.3 2.21c-.25.26-.47.47-.96.47l.35-4.96 9.03-8.16c.39-.35-.09-.54-.61-.2L6.66 12.7 1.85 11.2c-1.05-.33-1.07-1.05.22-1.55l18.8-7.25c.87-.32 1.63.2 1.03 2z"/></svg>
+      Mini Bot Kalender Islam
+    </h2>
+    <p class="sub">Tekan perintah di bawah, atau ketik sendiri seperti chat Telegram. Contoh: <code>/puasa</code> atau “ramadan kapan?”</p>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <div class="keyboard" id="keyboard">
+      <button type="button" data-cmd="/hari_ini">/hari_ini</button>
+      <button type="button" data-cmd="/kalender">/kalender</button>
+      <button type="button" data-cmd="/hari_besar">/hari_besar</button>
+      <button type="button" data-cmd="/puasa">/puasa</button>
+      <button type="button" data-cmd="/konversi">/konversi</button>
+      <button type="button" data-cmd="/bantuan">/bantuan</button>
+    </div>
+    <form class="composer" id="composer">
+      <input id="chatInput" type="text" placeholder="Ketik perintah atau pertanyaan…" autocomplete="off" aria-label="Pesan untuk bot" />
+      <button type="submit" aria-label="Kirim pesan">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21.85 12 3.4 3.6l-.01 6.53L14 12 3.39 13.87z"/></svg>
+      </button>
+    </form>
+  </section>
+
+  <!-- Kalender bulanan -->
+  <section class="card" id="kalender" aria-label="Kalender bulan Hijriah">
+    <div class="cal-head">
+      <button class="navbtn" id="prevMonth" type="button" aria-label="Bulan sebelumnya">‹</button>
+      <div class="title"><strong id="calTitle">—</strong><span id="calRange"></span></div>
+      <button class="navbtn" id="nextMonth" type="button" aria-label="Bulan berikutnya">›</button>
+    </div>
+    <button class="todaybtn" id="goToday" type="button">Kembali ke bulan ini</button>
+    <div class="weekdays" aria-hidden="true"><span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span></div>
+    <div class="grid" id="calGrid"></div>
+    <div class="legend">
+      <span><i style="background:var(--gold)"></i>Hari besar Islam</span>
+      <span><i style="background:var(--teal)"></i>Hari ini</span>
+      <span><i style="background:var(--teal-soft);border:1px solid var(--teal)"></i>Hari Jumat</span>
+    </div>
+    <div class="detail" id="calDetail"></div>
+  </section>
+
+  <!-- Hari besar -->
+  <section class="card" id="hari-besar" aria-label="Hari besar Islam terdekat">
+    <h2>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+      Hari Besar Terdekat
+    </h2>
+    <p class="sub">Hitung mundur ke hari-hari besar Islam berikutnya, urut dari yang paling dekat.</p>
+    <div class="rows" id="bigDays"></div>
+  </section>
+
+  <!-- Puasa sunnah -->
+  <section class="card" id="puasa" aria-label="Puasa sunnah terdekat">
+    <h2>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      Puasa Sunnah Terdekat
+    </h2>
+    <p class="sub">Jadwal puasa Senin–Kamis dan Ayyamul Bidh (tanggal 13, 14, 15 Hijriah) berikutnya.</p>
+    <div class="rows" id="fasting"></div>
+  </section>
+
+  <!-- Konverter -->
+  <section class="card" id="konversi" aria-label="Konverter tanggal">
+    <h2>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h13M17 12l4 4-4 4M21 16H8"/></svg>
+      Konverter Tanggal
+    </h2>
+    <p class="sub">Ubah tanggal Masehi menjadi Hijriah, atau sebaliknya.</p>
+    <div class="tabs" role="tablist" aria-label="Arah konversi">
+      <button type="button" role="tab" id="tabG" aria-selected="true">Masehi → Hijriah</button>
+      <button type="button" role="tab" id="tabH" aria-selected="false">Hijriah → Masehi</button>
+    </div>
+
+    <div id="paneG">
+      <label class="flabel" for="gregInput">Tanggal Masehi</label>
+      <input type="date" id="gregInput" />
+    </div>
+    <div id="paneH" hidden>
+      <label class="flabel">Tanggal Hijriah</label>
+      <div class="hinputs">
+        <input type="number" id="hDay" min="1" max="30" inputmode="numeric" aria-label="Tanggal Hijriah" />
+        <select id="hMonth" aria-label="Bulan Hijriah"></select>
+        <input type="number" id="hYear" min="1300" max="1600" inputmode="numeric" aria-label="Tahun Hijriah" />
+      </div>
+    </div>
+    <button class="convertbtn" id="convertBtn" type="button">Konversi</button>
+    <div id="convertOut"></div>
+  </section>
+
+  <!-- Pasang di Telegram -->
+  <details class="card">
+    <summary>Cara pasang jadi Mini App Telegram</summary>
+    <ol>
+      <li>Buka <b>@BotFather</b> di Telegram, kirim <code>/newbot</code>, lalu ikuti langkahnya untuk membuat bot baru. Simpan tokennya, jangan dibagikan ke siapa pun.</li>
+      <li>Kirim <code>/mybots</code>, pilih bot kamu, lalu buka <b>Bot Settings → Menu Button</b>.</li>
+      <li>Isi teks tombolnya, misalnya “Kalender Islam”, lalu masukkan alamat halaman ini sebagai URL tombol menu.</li>
+      <li>Selesai. Pengguna yang membuka bot kamu bisa menekan tombol menu itu dan halaman ini terbuka di dalam Telegram sebagai Mini App.</li>
+    </ol>
+    <p>Halaman ini adalah tampilan Mini App-nya. Bot yang membalas pesan secara otomatis di chat membutuhkan server sendiri yang berjalan terus-menerus.</p>
+  </details>
+
+  <p class="note">Tanggal Hijriah dihitung dengan kalender Ummul Qura. Penetapan resmi awal Ramadan, Idul Fitri, dan Idul Adha di Indonesia mengikuti keputusan Kementerian Agama, yang kadang berbeda satu hari.</p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var MONTHS_H = ["Muharram","Safar","Rabiul Awal","Rabiul Akhir","Jumadil Awal","Jumadil Akhir","Rajab","Syakban","Ramadan","Syawal","Zulkaidah","Zulhijah"];
+  var MONTHS_H_AR = ["محرم","صفر","ربيع الأول","ربيع الثاني","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"];
+  var MONTHS_G = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+  var MONTHS_G_SHORT = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+  var DAYS_ID = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+  var HOLIDAYS = {
+    "1-1":"Tahun Baru Islam 1 Muharram",
+    "1-10":"Hari Asyura",
+    "3-12":"Maulid Nabi Muhammad SAW",
+    "7-27":"Isra Mikraj Nabi Muhammad SAW",
+    "8-15":"Nisfu Syakban",
+    "9-1":"Awal Ramadan",
+    "9-17":"Nuzulul Quran",
+    "10-1":"Idul Fitri",
+    "10-2":"Idul Fitri hari ke-2",
+    "12-9":"Hari Arafah",
+    "12-10":"Idul Adha",
+    "12-11":"Hari Tasyrik",
+    "12-12":"Hari Tasyrik",
+    "12-13":"Hari Tasyrik"
+  };
+  var BIG_DAYS = [
+    {m:9,  d:1,  name:"Awal Ramadan", desc:"Hari pertama puasa Ramadan"},
+    {m:9,  d:17, name:"Nuzulul Quran", desc:"Peringatan turunnya Al-Qur'an"},
+    {m:10, d:1,  name:"Idul Fitri", desc:"1 Syawal, hari kemenangan"},
+    {m:12, d:9,  name:"Hari Arafah", desc:"9 Zulhijah, puasa Arafah"},
+    {m:12, d:10, name:"Idul Adha", desc:"10 Zulhijah, hari kurban"},
+    {m:1,  d:1,  name:"Tahun Baru Islam", desc:"1 Muharram"},
+    {m:1,  d:10, name:"Hari Asyura", desc:"10 Muharram, puasa Asyura"},
+    {m:3,  d:12, name:"Maulid Nabi SAW", desc:"12 Rabiul Awal"},
+    {m:7,  d:27, name:"Isra Mikraj", desc:"27 Rajab"},
+    {m:8,  d:15, name:"Nisfu Syakban", desc:"15 Syakban"}
+  ];
+
+  var fmtH = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"numeric",year:"numeric"});
+  var cache = {};
+  function noon(y,m,d){ return new Date(y,m,d,12,0,0,0); }
+  function addDays(date,n){ return noon(date.getFullYear(),date.getMonth(),date.getDate()+n); }
+  function diffDays(a,b){ return Math.round((a-b)/86400000); }
+  var now = new Date();
+  var today = noon(now.getFullYear(),now.getMonth(),now.getDate());
+
+  function hijriOf(date){
+    var key = date.getFullYear()+"-"+date.getMonth()+"-"+date.getDate();
+    if(cache[key]) return cache[key];
+    var parts = fmtH.formatToParts(date), h = {};
+    for(var i=0;i<parts.length;i++){
+      if(parts[i].type==="day") h.d = parseInt(parts[i].value,10);
+      if(parts[i].type==="month") h.m = parseInt(parts[i].value,10);
+      if(parts[i].type==="year") h.y = parseInt(parts[i].value,10);
+    }
+    cache[key] = h;
+    return h;
+  }
+  function formatH(h){ return h.d+" "+MONTHS_H[h.m-1]+" "+h.y+" H"; }
+  function formatG(date,withDay){
+    var s = date.getDate()+" "+MONTHS_G[date.getMonth()]+" "+date.getFullYear();
+    return withDay ? DAYS_ID[date.getDay()]+", "+s : s;
+  }
+  function formatGShort(date){ return date.getDate()+" "+MONTHS_G_SHORT[date.getMonth()]+" "+date.getFullYear(); }
+  function arabicNum(n){
+    var digits = "٠١٢٣٤٥٦٧٨٩";
+    return String(n).split("").map(function(c){ return digits[parseInt(c,10)]; }).join("");
+  }
+  function firstOfMonth(date){ var h = hijriOf(date); return addDays(date, -(h.d-1)); }
+  function monthLength(first){
+    var h = hijriOf(first);
+    var probe = hijriOf(addDays(first,29));
+    return (probe.m !== h.m || probe.y !== h.y) ? 29 : 30;
+  }
+  function hijriToGregorian(y,m,d){
+    // Perkiraan tabular, lalu dicocokkan persis dengan kalender Ummul Qura di sekitarnya.
+    var jd = d + Math.ceil(29.5*(m-1)) + (y-1)*354 + Math.floor((3+11*y)/30) + 1948439.5 - 1;
+    var z = Math.floor(jd+0.5), a = z;
+    if(z >= 2299161){ var al = Math.floor((z-1867216.25)/36524.25); a = z+1+al-Math.floor(al/4); }
+    var b = a+1524, c = Math.floor((b-122.1)/365.25), dd = Math.floor(365.25*c), e = Math.floor((b-dd)/30.6001);
+    var day = b-dd-Math.floor(30.6001*e);
+    var month = e<14 ? e-1 : e-13;
+    var year = month>2 ? c-4716 : c-4715;
+    var est = noon(year, month-1, day);
+    for(var off=-5; off<=5; off++){
+      var cand = addDays(est,off), h = hijriOf(cand);
+      if(h.y===y && h.m===m && h.d===d) return cand;
+    }
+    return null;
+  }
+  function nextOccurrence(m,d){
+    var h = hijriOf(today);
+    var cand = hijriToGregorian(h.y,m,d);
+    if(!cand || diffDays(cand,today) < 0) cand = hijriToGregorian(h.y+1,m,d);
+    return cand;
+  }
+  function relText(date){
+    var n = diffDays(date,today);
+    if(n===0) return "hari ini";
+    if(n===1) return "besok";
+    if(n>1) return n+" hari lagi";
+    if(n===-1) return "kemarin";
+    return Math.abs(n)+" hari yang lalu";
+  }
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+  var toastTimer = null;
+  function toast(text){
+    var t = $("toast"); t.textContent = text; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2200);
+  }
+  function copyText(text){
+    function done(){ toast("Tersalin"); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); done(); }catch(e){ toast("Gagal menyalin"); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  /* ---------- Hari ini ---------- */
+  var hToday = hijriOf(today);
+  var lenToday = monthLength(firstOfMonth(today));
+  $("heroHijri").textContent = formatH(hToday);
+  $("heroArabic").textContent = arabicNum(hToday.d)+" "+MONTHS_H_AR[hToday.m-1]+" "+arabicNum(hToday.y)+" هـ";
+  $("heroGreg").textContent = formatG(today,true);
+  $("heroBar").style.width = Math.round(hToday.d/lenToday*100)+"%";
+  $("heroBarWrap").setAttribute("aria-label","Hari ke-"+hToday.d+" dari "+lenToday+" hari bulan "+MONTHS_H[hToday.m-1]);
+  $("heroDayOf").textContent = "Hari ke-"+hToday.d+" dari "+lenToday;
+  var leftInMonth = lenToday - hToday.d;
+  $("heroLeft").textContent = leftInMonth===0 ? "Hari terakhir bulan ini" : leftInMonth+" hari lagi bulan berikutnya";
+
+  var bigSorted = BIG_DAYS.map(function(b){
+    var date = nextOccurrence(b.m,b.d);
+    return {m:b.m,d:b.d,name:b.name,desc:b.desc,date:date,days:diffDays(date,today)};
+  }).sort(function(a,b){ return a.days-b.days; });
+
+  var chips = "";
+  var holToday = HOLIDAYS[hToday.m+"-"+hToday.d];
+  if(holToday) chips += '<span class="chip">'+esc(holToday)+'</span>';
+  if(today.getDay()===5) chips += '<span class="chip">Hari Jumat</span>';
+  var nearest = bigSorted[0];
+  chips += '<span class="chip">'+esc(nearest.name)+": "+(nearest.days===0?"hari ini":nearest.days+" hari lagi")+'</span>';
+  $("heroChips").innerHTML = chips;
+
+  /* ---------- Kalender bulanan ---------- */
+  var viewFirst = firstOfMonth(today);
+  var selected = today;
+
+  function renderCalendar(){
+    var h = hijriOf(viewFirst);
+    var len = monthLength(viewFirst);
+    var last = addDays(viewFirst, len-1);
+    $("calTitle").textContent = MONTHS_H[h.m-1]+" "+h.y+" H";
+    $("calRange").textContent = formatGShort(viewFirst)+" – "+formatGShort(last)+" · "+len+" hari";
+    var html = "";
+    var blanks = viewFirst.getDay();
+    for(var i=0;i<blanks;i++) html += '<div class="blank"></div>';
+    for(var d=0; d<len; d++){
+      var date = addDays(viewFirst,d);
+      var hd = hijriOf(date);
+      var cls = "cell";
+      if(date.getDay()===5) cls += " friday";
+      if(date.getDay()===0) cls += " sunday";
+      if(diffDays(date,today)===0) cls += " today";
+      if(diffDays(date,selected)===0) cls += " selected";
+      var hol = HOLIDAYS[hd.m+"-"+hd.d];
+      html += '<button type="button" class="'+cls+'" data-offset="'+d+'" aria-label="'+
+        esc(formatH(hd)+", "+formatG(date,true)+(hol?", "+hol:""))+'">'+
+        '<span class="hd">'+hd.d+'</span>'+
+        '<span class="gd">'+date.getDate()+" "+MONTHS_G_SHORT[date.getMonth()]+'</span>'+
+        (hol ? '<span class="dot"></span>' : '')+
+        '</button>';
+    }
+    $("calGrid").innerHTML = html;
+    var cells = $("calGrid").querySelectorAll(".cell");
+    for(var j=0;j<cells.length;j++){
+      cells[j].addEventListener("click", function(){
+        selected = addDays(viewFirst, parseInt(this.getAttribute("data-offset"),10));
+        renderCalendar();
+      });
+    }
+    renderDetail();
+  }
+  function renderDetail(){
+    var h = hijriOf(selected);
+    var hol = HOLIDAYS[h.m+"-"+h.d];
+    var text = formatH(h)+" bertepatan dengan "+formatG(selected,true)+"."+(hol ? " "+hol+"." : "");
+    $("calDetail").innerHTML =
+      '<p class="big">'+esc(formatH(h))+'</p>'+
+      '<p class="small">'+esc(formatG(selected,true))+' · '+esc(relText(selected))+'</p>'+
+      (hol ? '<p class="holiday">'+esc(hol)+'</p>' : '')+
+      '<button type="button" class="copybtn" id="copyDetail">Salin tanggal</button>';
+    $("copyDetail").addEventListener("click", function(){ copyText(text); });
+  }
+  $("prevMonth").addEventListener("click", function(){
+    viewFirst = firstOfMonth(addDays(viewFirst,-1));
+    renderCalendar();
+  });
+  $("nextMonth").addEventListener("click", function(){
+    viewFirst = addDays(viewFirst, monthLength(viewFirst));
+    renderCalendar();
+  });
+  $("goToday").addEventListener("click", function(){
+    viewFirst = firstOfMonth(today); selected = today;
+    renderCalendar();
+  });
+  renderCalendar();
+
+  /* ---------- Hari besar ---------- */
+  $("bigDays").innerHTML = bigSorted.map(function(b,i){
+    var h = hijriOf(b.date);
+    return '<div class="row'+(i===0?' first':'')+'">'+
+      '<div class="badge"><b>'+b.d+'</b><span>'+esc(MONTHS_H[b.m-1].split(" ")[0])+'</span></div>'+
+      '<div class="info"><strong>'+esc(b.name)+'</strong><span>'+esc(formatH(h))+' · '+esc(formatG(b.date,true))+'</span></div>'+
+      '<div class="count"><b>'+(b.days===0?"Hari ini":b.days)+'</b><span>'+(b.days===0?"":"hari lagi")+'</span></div>'+
+    '</div>';
+  }).join("");
+
+  /* ---------- Puasa sunnah ---------- */
+  function nextWeekday(target){
+    var delta = (target - today.getDay() + 7) % 7;
+    return addDays(today, delta);
+  }
+  function ayyamulBidh(){
+    var h = hijriOf(today);
+    var start = hijriToGregorian(h.y,h.m,13);
+    if(!start || diffDays(addDays(start,2),today) < 0){
+      var m = h.m===12 ? 1 : h.m+1, y = h.m===12 ? h.y+1 : h.y;
+      start = hijriToGregorian(y,m,13);
+    }
+    return start;
+  }
+  var mon = nextWeekday(1), thu = nextWeekday(4), bidh = ayyamulBidh();
+  var fastingRows = [
+    {badge:mon.getDate(), badgeSub:MONTHS_G_SHORT[mon.getMonth()], name:"Puasa Senin",
+     desc:formatG(mon,true)+" · "+formatH(hijriOf(mon)), date:mon},
+    {badge:thu.getDate(), badgeSub:MONTHS_G_SHORT[thu.getMonth()], name:"Puasa Kamis",
+     desc:formatG(thu,true)+" · "+formatH(hijriOf(thu)), date:thu},
+    {badge:"13–15", badgeSub:MONTHS_H[hijriOf(bidh).m-1].split(" ")[0], name:"Ayyamul Bidh",
+     desc:formatGShort(bidh)+" – "+formatGShort(addDays(bidh,2))+" · "+formatH(hijriOf(bidh))+" s.d. "+hijriOf(addDays(bidh,2)).d+" "+MONTHS_H[hijriOf(bidh).m-1],
+     date: diffDays(addDays(bidh,2),today)>=0 && diffDays(bidh,today)<=0 ? today : bidh}
+  ];
+  $("fasting").innerHTML = fastingRows.map(function(r){
+    var n = diffDays(r.date,today);
+    return '<div class="row">'+
+      '<div class="badge"><b>'+r.badge+'</b><span>'+esc(r.badgeSub)+'</span></div>'+
+      '<div class="info"><strong>'+esc(r.name)+'</strong><span>'+esc(r.desc)+'</span></div>'+
+      '<div class="count"><b>'+(n===0?"Hari ini":n)+'</b><span>'+(n===0?"":"hari lagi")+'</span></div>'+
+    '</div>';
+  }).join("");
+
+  /* ---------- Konverter ---------- */
+  var hMonthSel = $("hMonth");
+  hMonthSel.innerHTML = MONTHS_H.map(function(name,i){
+    return '<option value="'+(i+1)+'">'+name+'</option>';
+  }).join("");
+  function pad(n){ return (n<10?"0":"")+n; }
+  $("gregInput").value = today.getFullYear()+"-"+pad(today.getMonth()+1)+"-"+pad(today.getDate());
+  $("hDay").value = hToday.d; hMonthSel.value = hToday.m; $("hYear").value = hToday.y;
+
+  var mode = "G";
+  function setMode(m){
+    mode = m;
+    $("tabG").setAttribute("aria-selected", m==="G" ? "true" : "false");
+    $("tabH").setAttribute("aria-selected", m==="H" ? "true" : "false");
+    $("paneG").hidden = m!=="G";
+    $("paneH").hidden = m!=="H";
+    $("convertOut").innerHTML = "";
+  }
+  $("tabG").addEventListener("click", function(){ setMode("G"); });
+  $("tabH").addEventListener("click", function(){ setMode("H"); });
+
+  function showResult(big, small, copyStr){
+    $("convertOut").innerHTML =
+      '<div class="result"><p class="big">'+esc(big)+'</p><p class="small">'+esc(small)+'</p>'+
+      '<button type="button" class="copybtn" id="copyResult">Salin hasil</button></div>';
+    $("copyResult").addEventListener("click", function(){ copyText(copyStr); });
+  }
+  function showError(msg){
+    $("convertOut").innerHTML = '<div class="err">'+esc(msg)+'</div>';
+  }
+  function convert(){
+    if(mode==="G"){
+      var v = $("gregInput").value;
+      if(!v){ showError("Pilih tanggal Masehi dulu."); return; }
+      var p = v.split("-");
+      var date = noon(parseInt(p[0],10), parseInt(p[1],10)-1, parseInt(p[2],10));
+      var h = hijriOf(date);
+      var hol = HOLIDAYS[h.m+"-"+h.d];
+      showResult(formatH(h),
+        formatG(date,true)+" · "+relText(date)+(hol ? " · "+hol : ""),
+        formatG(date,true)+" bertepatan dengan "+formatH(h)+"."+(hol ? " "+hol+"." : ""));
+    } else {
+      var d = parseInt($("hDay").value,10), m = parseInt(hMonthSel.value,10), y = parseInt($("hYear").value,10);
+      if(!d || d<1 || d>30){ showError("Tanggal Hijriah harus antara 1 sampai 30."); return; }
+      if(!y || y<1300 || y>1600){ showError("Tahun Hijriah harus antara 1300 sampai 1600."); return; }
+      var date2 = hijriToGregorian(y,m,d);
+      if(!date2){
+        showError("Tanggal "+d+" "+MONTHS_H[m-1]+" "+y+" H tidak ada, karena bulan "+MONTHS_H[m-1]+" tahun "+y+" H hanya 29 hari.");
+        return;
+      }
+      var hol2 = HOLIDAYS[m+"-"+d];
+      showResult(formatG(date2,true),
+        d+" "+MONTHS_H[m-1]+" "+y+" H · "+relText(date2)+(hol2 ? " · "+hol2 : ""),
+        d+" "+MONTHS_H[m-1]+" "+y+" H bertepatan dengan "+formatG(date2,true)+"."+(hol2 ? " "+hol2+"." : ""));
+    }
+  }
+  $("convertBtn").addEventListener("click", convert);
+  convert();
+
+  /* ---------- Mini bot ---------- */
+  var chat = $("chat");
+  function timeNow(){
+    var n = new Date();
+    return pad(n.getHours())+"."+pad(n.getMinutes());
+  }
+  function addMsg(who, html){
+    var div = document.createElement("div");
+    div.className = "msg "+who;
+    div.innerHTML = html+'<span class="time">'+timeNow()+'</span>';
+    chat.appendChild(div);
+    while(chat.children.length > 14) chat.removeChild(chat.firstChild);
+    return div;
+  }
+  function scrollToId(id){
+    var el = $(id);
+    if(el) setTimeout(function(){ el.scrollIntoView({behavior:"smooth",block:"start"}); }, 350);
+  }
+  function bigDayLine(b){
+    return "<b>"+esc(b.name)+"</b> — "+esc(formatG(b.date,true))+" ("+esc(formatH(hijriOf(b.date)))+"), "+
+      (b.days===0 ? "hari ini" : b.days+" hari lagi")+".";
+  }
+  function botAnswer(raw){
+    var q = raw.toLowerCase().trim();
+    if(q==="/start" || q==="/bantuan" || q.indexOf("bantuan")>=0 || q==="help"){
+      return "Perintah yang bisa dipakai:<br>"+
+        "<b>/hari_ini</b> — tanggal Hijriah hari ini<br>"+
+        "<b>/kalender</b> — kalender bulan ini<br>"+
+        "<b>/hari_besar</b> — hari besar terdekat<br>"+
+        "<b>/puasa</b> — puasa sunnah terdekat<br>"+
+        "<b>/konversi</b> — ubah tanggal Masehi ↔ Hijriah<br>"+
+        "Atau tanya langsung, misalnya “ramadan kapan?” atau “idul fitri kapan?”";
+    }
+    if(q==="/hari_ini" || q.indexOf("hari ini")>=0 || q.indexOf("tanggal")>=0){
+      return "Hari ini <b>"+esc(formatH(hToday))+"</b>, bertepatan dengan "+esc(formatG(today,true))+"."+
+        (holToday ? "<br>Hari ini juga <b>"+esc(holToday)+"</b>." : "")+
+        "<br>Bulan "+esc(MONTHS_H[hToday.m-1])+" tahun ini "+lenToday+" hari, sekarang hari ke-"+hToday.d+".";
+    }
+    if(q==="/kalender" || q.indexOf("kalender")>=0){
+      scrollToId("kalender");
+      return "Ini kalender bulan <b>"+esc(MONTHS_H[hToday.m-1])+" "+hToday.y+" H</b> ("+lenToday+" hari). "+
+        "Tekan tanggal mana pun untuk melihat padanan Masehinya. Kalendernya saya tampilkan di bawah ya.";
+    }
+    if(q==="/hari_besar" || q.indexOf("hari besar")>=0){
+      scrollToId("hari-besar");
+      return "Tiga hari besar terdekat:<br>"+bigSorted.slice(0,3).map(bigDayLine).join("<br>");
+    }
+    if(q==="/puasa" || q.indexOf("puasa")>=0){
+      scrollToId("puasa");
+      return "Puasa sunnah terdekat:<br>"+
+        "<b>Senin</b> — "+esc(formatG(mon,true))+" ("+esc(relText(mon))+")<br>"+
+        "<b>Kamis</b> — "+esc(formatG(thu,true))+" ("+esc(relText(thu))+")<br>"+
+        "<b>Ayyamul Bidh</b> — "+esc(formatGShort(bidh))+" s.d. "+esc(formatGShort(addDays(bidh,2)))+
+        " ("+esc(formatH(hijriOf(bidh)))+" s.d. "+hijriOf(addDays(bidh,2)).d+" "+esc(MONTHS_H[hijriOf(bidh).m-1])+").";
+    }
+    if(q==="/konversi" || q.indexOf("konversi")>=0 || q.indexOf("ubah")>=0){
+      scrollToId("konversi");
+      return "Siap, konverternya ada di bawah. Pilih arahnya, isi tanggalnya, lalu tekan <b>Konversi</b>.";
+    }
+    var keywords = [
+      [["ramadan","puasa ramadan"], 9, 1],
+      [["idul fitri","lebaran"], 10, 1],
+      [["idul adha","kurban","qurban"], 12, 10],
+      [["arafah"], 12, 9],
+      [["maulid"], 3, 12],
+      [["isra","mikraj","miraj"], 7, 27],
+      [["tahun baru"], 1, 1],
+      [["asyura"], 1, 10],
+      [["nuzulul","nuzul"], 9, 17],
+      [["nisfu"], 8, 15]
+    ];
+    for(var i=0;i<keywords.length;i++){
+      var words = keywords[i][0];
+      for(var j=0;j<words.length;j++){
+        if(q.indexOf(words[j])>=0){
+          var m = keywords[i][1], d = keywords[i][2];
+          var date = nextOccurrence(m,d);
+          var name = HOLIDAYS[m+"-"+d] || (d+" "+MONTHS_H[m-1]);
+          return "<b>"+esc(name)+"</b> berikutnya jatuh pada "+esc(formatG(date,true))+
+            " ("+esc(formatH(hijriOf(date)))+"), "+esc(relText(date))+".";
+        }
+      }
+    }
+    return "Maaf, saya belum paham. Coba perintah <b>/hari_ini</b>, <b>/kalender</b>, <b>/hari_besar</b>, <b>/puasa</b>, atau tanya “ramadan kapan?”. Ketik <b>/bantuan</b> untuk daftar lengkapnya.";
+  }
+  function sendToBot(text){
+    var clean = text.trim();
+    if(!clean) return;
+    addMsg("me", esc(clean));
+    var answer = botAnswer(clean);
+    setTimeout(function(){
+      var msg = addMsg("bot", answer);
+      msg.scrollIntoView({behavior:"smooth",block:"nearest"});
+    }, 300);
+  }
+  var kb = $("keyboard").querySelectorAll("button");
+  for(var k=0;k<kb.length;k++){
+    kb[k].addEventListener("click", function(){ sendToBot(this.getAttribute("data-cmd")); });
+  }
+  $("composer").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var input = $("chatInput");
+    sendToBot(input.value);
+    input.value = "";
+  });
+
+  addMsg("bot",
+    "Assalamualaikum! Saya bot Kalender Islam. Hari ini <b>"+esc(formatH(hToday))+"</b> ("+esc(formatG(today,true))+").<br>"+
+    "Tekan perintah di bawah, atau ketik pertanyaan seperti “ramadan kapan?”");
+})();
+</script>
+</body>
+</html>
