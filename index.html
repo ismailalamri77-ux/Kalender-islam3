@@ -183,6 +183,8 @@
   }
   .toast.show{transform:translate(-50%,0)}
 </style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="//libtl.com/sdk.js" data-zone="12517303" data-sdk="show_12517303"></script>
 </head>
 <body>
 <main>
@@ -748,6 +750,25 @@
   addMsg("bot",
     "Assalamualaikum! Saya bot Kalender Islam. Hari ini <b>"+esc(formatH(hToday))+"</b> ("+esc(formatG(today,true))+").<br>"+
     "Tekan perintah di bawah, atau ketik pertanyaan seperti “ramadan kapan?”");
+})();
+</script>
+
+<script>
+(function(){
+  try{ if(window.Telegram && Telegram.WebApp){ Telegram.WebApp.ready(); Telegram.WebApp.expand(); } }catch(e){}
+  var shown=false;
+  function showAd(){
+    if(shown || typeof show_12517303!=="function") return;
+    shown=true;
+    try{ show_12517303().catch(function(){}); }catch(e){}
+  }
+  window.addEventListener("load",function(){
+    setTimeout(function(){
+      try{ if(typeof show_12517303==="function") show_12517303({type:"preload"}).catch(function(){}); }catch(e){}
+    },3000);
+    setTimeout(showAd,20000);
+  });
+  document.addEventListener("click",function(){ setTimeout(showAd,8000); },{once:true});
 })();
 </script>
 </body>
